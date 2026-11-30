@@ -76,6 +76,26 @@ object MissionScripts {
                 "email authentication (SPF, DKIM, DMARC) to block look-alike senders, and multi-factor " +
                 "authentication so a stolen password alone isn't enough.",
         ),
+        MissionCatalog.IOT_ID to MissionScript(
+            briefTitle = "Mission 4 · Briefing",
+            briefCards = listOf(
+                "Rules of engagement" to RULES +
+                    "\nThe camera is in scope for this test. Document only; don't disrupt anything.",
+                "What recon found" to "The office CCTV camera, an AyakaCam VC-200, is reachable on the network " +
+                    "and was never set up properly. It likely still has its factory login.",
+                "Your task" to "First confirm the camera's published default login. Then pan and zoom the camera " +
+                    "to find and capture physical-security problems in the room for the report.",
+                "How you're scored" to SCORING,
+            ),
+            debrief = "Cheap internet-connected devices ship with the same default login for every unit, and those " +
+                "logins are printed in manuals and listed on public websites. A camera left on its default is " +
+                "open to anyone who finds it. Once inside, you also saw how much a camera reveals: a password " +
+                "on a sticky note, an open cabinet, a propped door. Security is physical as well as digital.",
+            finding = "Severity: Critical\nIssue: The office camera still uses its factory default credentials and " +
+                "is reachable on the network; the room it watches has visible physical-security lapses.\n" +
+                "Fix: Change default passwords on every device, put IoT devices on a separate network segment, " +
+                "disable remote access where it isn't needed, and run physical-security awareness for staff.",
+        ),
     )
 
     fun forId(id: String): MissionScript = scripts[id] ?: scripts.getValue(MissionCatalog.CIPHER_ID)

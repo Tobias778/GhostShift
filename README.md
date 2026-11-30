@@ -15,6 +15,7 @@ security concept through a puzzle, then a debrief explains how defenders stop th
 | **Activity: Mission 1 (cryptography)** | The player slides a shift value to decrypt an intercepted memo. Hints and wrong answers raise a trace meter | `ui/mission/Cipher*` |
 | **Activity: Mission 2 (OSINT)** | An in-game web browser with search, links and history. The player pins public facts to a notebook, finds a leaked password rule on a forum, and builds the CEO's password. Red-herring facts teach critical thinking | `ui/mission/Osint*`, `domain/OsintMission.kt` |
 | **Activity: Mission 3 (phishing triage)** | A two-stage sorting puzzle. The player drags the warning signs of a scam email into a Red flags tray (decoys must be left alone), then orders the safe response steps. Purely defensive | `ui/mission/Phishing*`, `domain/PhishingMission.kt` |
+| **Activity: Mission 4 (IoT security)** | The office camera still uses its factory default login. The player confirms the default, then pans and zooms a `Canvas` camera view to find and capture physical-security weaknesses. Decoys and a zoom-to-focus rule make it a real search | `ui/mission/Iot*`, `domain/IotMission.kt`, `domain/CameraViewport.kt` |
 | **Settings** | Difficulty (hint cost and penalty), sound, reduced motion, a plain-language data notice, delete all progress | `ui/settings` |
 | **User Statistics** | Missions completed, success rate, best trace, hints used, average time, concepts learned | `ui/stats` |
 | **Password Lab** (extra) | Live check of a password against real breaches using the Pwned Passwords API | `ui/lab` |
@@ -65,11 +66,15 @@ domain (pure Kotlin: CaesarCipher, TraceMeter, PlayerStats, MissionCatalog, Pwne
   - `OsintViewModelTest`: browser history, pinning, formula gate, wrong guesses, win and loss saved
   - `PhishingMissionTest`: flag vs decoy, exact-set check, strict response order, unique ids
   - `PhishingViewModelTest`: decoy penalty, missing flag doesn't penalise, two-stage flow, win and loss saved
+  - `CameraViewportTest`: pan/zoom clamping, re-centring on zoom out, focus threshold
+  - `IotMissionTest`: one correct default, hotspot detection, all-weaknesses rule, decoys ignored
+  - `IotViewModelTest`: wrong default penalty, capture blocked until zoomed, aim-and-capture win, decoy cost
 - **GUI tests** (`app/src/androidTest`, run with `./gradlew connectedAndroidTest`):
   - `CipherPuzzleContentTest`: button increments shift, the correct shift shows the plaintext, a solved
     puzzle disables input
   - `OsintPuzzleContentTest`: tapping a fact pins it, login is hidden until the rule is found
   - `PhishingPuzzleContentTest`: tapping a part flags it, buttons disabled until the stage is ready
+  - `IotPuzzleContentTest`: selecting a credential, capture disabled until zoomed in
 
 ## Ethical design decisions
 
@@ -89,7 +94,7 @@ domain (pure Kotlin: CaesarCipher, TraceMeter, PlayerStats, MissionCatalog, Pwne
 
 - [x] Mission 2: OSINT (in-app web browser and notebook)
 - [x] Mission 3: phishing triage (drag warning signs, order the response)
-- [ ] Mission 4: default credentials on an IoT camera (pan/zoom evidence capture on a Compose `Canvas`)
+- [x] Mission 4: IoT default credentials (pan/zoom evidence capture on a Compose `Canvas`)
 - [ ] Mission 5: findings report and responsible disclosure
 - [ ] Use the sound and reduced-motion settings once audio and animations are added
 - [ ] Load mission packs as JSON from GitHub with Retrofit and cache them in Room

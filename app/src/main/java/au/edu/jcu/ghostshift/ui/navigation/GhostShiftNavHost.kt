@@ -33,6 +33,7 @@ import au.edu.jcu.ghostshift.ui.mission.MissionBriefScreen
 import au.edu.jcu.ghostshift.ui.mission.MissionDebriefScreen
 import au.edu.jcu.ghostshift.ui.mission.MissionResult
 import au.edu.jcu.ghostshift.ui.mission.OsintPuzzleScreen
+import au.edu.jcu.ghostshift.ui.mission.IotPuzzleScreen
 import au.edu.jcu.ghostshift.ui.mission.PhishingPuzzleScreen
 import au.edu.jcu.ghostshift.ui.settings.SettingsScreen
 import au.edu.jcu.ghostshift.ui.stats.StatsScreen
@@ -140,6 +141,22 @@ fun GhostShiftNavHost(navController: NavHostController = rememberNavController()
                 composable<PhishingPuzzleRoute> {
                     PhishingPuzzleScreen(
                         onFinished = { navController.showDebrief(MissionCatalog.PHISHING_ID, it) },
+                        onAbort = { navController.popBackStack() },
+                    )
+                }
+            }
+
+            navigation<IotMissionGraph>(startDestination = IotBriefRoute) {
+                composable<IotBriefRoute> {
+                    MissionBriefScreen(
+                        missionId = MissionCatalog.IOT_ID,
+                        onAccept = { navController.navigate(IotPuzzleRoute) },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable<IotPuzzleRoute> {
+                    IotPuzzleScreen(
+                        onFinished = { navController.showDebrief(MissionCatalog.IOT_ID, it) },
                         onAbort = { navController.popBackStack() },
                     )
                 }

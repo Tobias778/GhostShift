@@ -23,6 +23,10 @@ import kotlinx.serialization.Serializable
 @Serializable object PhishingBriefRoute
 @Serializable object PhishingPuzzleRoute
 
+@Serializable object IotMissionGraph
+@Serializable object IotBriefRoute
+@Serializable object IotPuzzleRoute
+
 /** Shared by all missions, so it lives at the top level rather than inside one graph. */
 @Serializable data class MissionDebriefRoute(
     val missionId: String,
@@ -37,6 +41,7 @@ object MissionRoutes {
         MissionCatalog.CIPHER_ID -> CipherMissionGraph
         MissionCatalog.OSINT_ID -> OsintMissionGraph
         MissionCatalog.PHISHING_ID -> PhishingMissionGraph
+        MissionCatalog.IOT_ID -> IotMissionGraph
         else -> null
     }
 
@@ -44,6 +49,7 @@ object MissionRoutes {
         MissionCatalog.CIPHER_ID -> CipherPuzzleRoute
         MissionCatalog.OSINT_ID -> OsintPuzzleRoute
         MissionCatalog.PHISHING_ID -> PhishingPuzzleRoute
+        MissionCatalog.IOT_ID -> IotPuzzleRoute
         else -> null
     }
 }

@@ -18,6 +18,7 @@ object MissionCatalog {
     const val CIPHER_ID = "m1_cipher"
     const val OSINT_ID = "m2_osint"
     const val PHISHING_ID = "m3_phishing"
+    const val IOT_ID = "m4_iot"
 
     val all: List<Mission> = listOf(
         Mission(
@@ -45,12 +46,12 @@ object MissionCatalog {
             playable = true,
         ),
         Mission(
-            id = "m4_iot",
+            id = IOT_ID,
             number = 4,
-            title = "Default credentials",
+            title = "The forgotten camera",
             concept = "IoT security",
-            summary = "Prove that the office camera still uses its factory password.",
-            playable = false,
+            summary = "The office camera still uses its factory login. Prove it, then document what it can see.",
+            playable = true,
         ),
         Mission(
             id = "m5_report",
