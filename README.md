@@ -12,7 +12,8 @@ security concept through a puzzle, then a debrief explains how defenders stop th
 | Screen | What it does | Where |
 |---|---|---|
 | **Landing (Contracts)** | Mission list with lock/complete state and best trace, a "you are a white-hat" ethics card, a shortcut to the Password Lab | `ui/home` |
-| **Activity (Mission 1)** | Brief → cipher puzzle → debrief, as a nested navigation graph. The player slides a shift value to decrypt an intercepted memo. Hints and wrong answers raise a trace meter | `ui/mission` |
+| **Activity: Mission 1 (cryptography)** | The player slides a shift value to decrypt an intercepted memo. Hints and wrong answers raise a trace meter | `ui/mission/Cipher*` |
+| **Activity: Mission 2 (OSINT)** | An in-game web browser with search, links and history. The player pins public facts to a notebook, finds a leaked password rule on a forum, and builds the CEO's password. Red-herring facts teach critical thinking | `ui/mission/Osint*`, `domain/OsintMission.kt` |
 | **Settings** | Difficulty (hint cost and penalty), sound, reduced motion, a plain-language data notice, delete all progress | `ui/settings` |
 | **User Statistics** | Missions completed, success rate, best trace, hints used, average time, concepts learned | `ui/stats` |
 | **Password Lab** (extra) | Live check of a password against real breaches using the Pwned Passwords API | `ui/lab` |
@@ -34,8 +35,11 @@ domain (pure Kotlin: CaesarCipher, TraceMeter, PlayerStats, MissionCatalog, Pwne
 - **Hilt dependency injection:** `di/AppModule.kt` provides the database, DataStore, OkHttp/Retrofit,
   the IO dispatcher and a `Clock`. Interfaces are bound to implementations so tests can use fakes.
 - **Navigation Compose with type-safe routes** (`ui/navigation/Routes.kt`): bottom navigation that
-  saves and restores state, a nested `CipherMissionGraph`, typed arguments for the debrief, and
-  `popUpTo` so Back never returns to a finished puzzle.
+  saves and restores state, one nested graph per mission (brief → puzzle), a shared debrief route
+  with typed arguments, and `popUpTo` so Back never returns to a finished puzzle. Inside Mission 2,
+  a `BackHandler` makes the system Back gesture move through the in-game browser history first.
+- **Data-driven missions:** briefing and debrief text live in `domain/MissionScripts.kt`, so a new
+  mission reuses the same brief and debrief screens.
 
 ## Advanced APIs
 
@@ -55,15 +59,21 @@ domain (pure Kotlin: CaesarCipher, TraceMeter, PlayerStats, MissionCatalog, Pwne
   - `PwnedPasswordsTest`: SHA-1 test vector, prefix/suffix split, response parsing incl. padding rows
   - `PlayerStatsTest`: aggregation and mission unlocking
   - `ProgressRepositoryTest`: uses an in-memory fake DAO and a fake clock
+  - `OsintMissionTest`: search matching, password rule, every clue reachable, no broken links
   - `CipherViewModelTest`: win, loss, hint costs, difficulty penalties, input locking
+  - `OsintViewModelTest`: browser history, pinning, formula gate, wrong guesses, win and loss saved
 - **GUI tests** (`app/src/androidTest`, run with `./gradlew connectedAndroidTest`):
   - `CipherPuzzleContentTest`: button increments shift, the correct shift shows the plaintext, a solved
     puzzle disables input
+  - `OsintPuzzleContentTest`: tapping a fact pins it, login is hidden until the rule is found
 
 ## Ethical design decisions
 
 - **Authorised-only framing:** every mission starts from a signed scope and rules of engagement, and
   destructive actions are explicitly out of scope.
+- **Ethical OSINT:** Mission 2 only reads public pages. The brief says not to guess passwords on live
+  login pages, and the game blocks password attempts until the player has evidence, so guessing is
+  never rewarded.
 - **Teach the defence:** each debrief explains the fix and produces a "finding" for the final report.
 - **Privacy by design:** no accounts, no analytics, no backups of game data (`allowBackup=false`),
   one-tap delete of all progress, and a k-anonymity API for the only network feature.
@@ -73,7 +83,7 @@ domain (pure Kotlin: CaesarCipher, TraceMeter, PlayerStats, MissionCatalog, Pwne
 
 ## Roadmap
 
-- [ ] Mission 2: OSINT (fake in-app web browser)
+- [x] Mission 2: OSINT (in-app web browser and notebook)
 - [ ] Mission 3: SQL injection (fragment-ordering puzzle on the legacy archive)
 - [ ] Mission 4: default credentials on an IoT camera (pan/zoom evidence capture on a Compose `Canvas`)
 - [ ] Mission 5: findings report and responsible disclosure

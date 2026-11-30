@@ -31,6 +31,8 @@ import au.edu.jcu.ghostshift.ui.lab.PasswordLabScreen
 import au.edu.jcu.ghostshift.ui.mission.CipherPuzzleScreen
 import au.edu.jcu.ghostshift.ui.mission.MissionBriefScreen
 import au.edu.jcu.ghostshift.ui.mission.MissionDebriefScreen
+import au.edu.jcu.ghostshift.ui.mission.MissionResult
+import au.edu.jcu.ghostshift.ui.mission.OsintPuzzleScreen
 import au.edu.jcu.ghostshift.ui.settings.SettingsScreen
 import au.edu.jcu.ghostshift.ui.stats.StatsScreen
 
@@ -85,7 +87,7 @@ fun GhostShiftNavHost(navController: NavHostController = rememberNavController()
             composable<HomeRoute> {
                 HomeScreen(
                     onStartMission = { missionId ->
-                        if (missionId == MissionCatalog.CIPHER_ID) navController.navigate(CipherMissionGraph)
+                        MissionRoutes.graphFor(missionId)?.let { navController.navigate(it) }
                     },
                     onOpenPasswordLab = { navController.navigate(PasswordLabRoute) },
                 )
@@ -94,41 +96,60 @@ fun GhostShiftNavHost(navController: NavHostController = rememberNavController()
             composable<SettingsRoute> { SettingsScreen() }
             composable<PasswordLabRoute> { PasswordLabScreen(onBack = { navController.popBackStack() }) }
 
-            navigation<CipherMissionGraph>(startDestination = MissionBriefRoute) {
-                composable<MissionBriefRoute> {
+            navigation<CipherMissionGraph>(startDestination = CipherBriefRoute) {
+                composable<CipherBriefRoute> {
                     MissionBriefScreen(
+                        missionId = MissionCatalog.CIPHER_ID,
                         onAccept = { navController.navigate(CipherPuzzleRoute) },
                         onBack = { navController.popBackStack() },
                     )
                 }
                 composable<CipherPuzzleRoute> {
                     CipherPuzzleScreen(
-                        onFinished = { result ->
-                            navController.navigate(
-                                MissionDebriefRoute(MissionCatalog.CIPHER_ID, result.success, result.trace, result.hintsUsed)
-                            ) {
-                                // Back from the debrief must not return to a finished puzzle.
-                                popUpTo<CipherPuzzleRoute> { inclusive = true }
-                            }
-                        },
+                        onFinished = { navController.showDebrief(MissionCatalog.CIPHER_ID, it) },
                         onAbort = { navController.popBackStack() },
                     )
                 }
-                composable<MissionDebriefRoute> { entry ->
-                    val args = entry.toRoute<MissionDebriefRoute>()
-                    MissionDebriefScreen(
-                        args = args,
-                        onRetry = {
-                            navController.navigate(CipherPuzzleRoute) {
-                                popUpTo<MissionDebriefRoute> { inclusive = true }
-                            }
-                        },
-                        onDone = {
-                            navController.popBackStack<HomeRoute>(inclusive = false)
-                        },
+            }
+
+            navigation<OsintMissionGraph>(startDestination = OsintBriefRoute) {
+                composable<OsintBriefRoute> {
+                    MissionBriefScreen(
+                        missionId = MissionCatalog.OSINT_ID,
+                        onAccept = { navController.navigate(OsintPuzzleRoute) },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable<OsintPuzzleRoute> {
+                    OsintPuzzleScreen(
+                        onFinished = { navController.showDebrief(MissionCatalog.OSINT_ID, it) },
+                        onAbort = { navController.popBackStack() },
                     )
                 }
             }
+
+            composable<MissionDebriefRoute> { entry ->
+                val args = entry.toRoute<MissionDebriefRoute>()
+                MissionDebriefScreen(
+                    args = args,
+                    onRetry = {
+                        MissionRoutes.puzzleFor(args.missionId)?.let { puzzle ->
+                            navController.navigate(puzzle) {
+                                popUpTo<MissionDebriefRoute> { inclusive = true }
+                            }
+                        }
+                    },
+                    onDone = { navController.popBackStack<HomeRoute>(inclusive = false) },
+                )
+            }
         }
+    }
+}
+
+/** Opens the debrief and removes the finished puzzle, so Back can't return to it. */
+private fun NavHostController.showDebrief(missionId: String, result: MissionResult) {
+    val finishedPuzzle = currentBackStackEntry?.destination?.id
+    navigate(MissionDebriefRoute(missionId, result.success, result.trace, result.hintsUsed)) {
+        if (finishedPuzzle != null) popUpTo(finishedPuzzle) { inclusive = true }
     }
 }

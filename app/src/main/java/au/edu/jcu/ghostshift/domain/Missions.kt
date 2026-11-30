@@ -16,6 +16,7 @@ data class Mission(
 object MissionCatalog {
 
     const val CIPHER_ID = "m1_cipher"
+    const val OSINT_ID = "m2_osint"
 
     val all: List<Mission> = listOf(
         Mission(
@@ -27,12 +28,12 @@ object MissionCatalog {
             playable = true,
         ),
         Mission(
-            id = "m2_osint",
+            id = OSINT_ID,
             number = 2,
             title = "Read the open web",
             concept = "OSINT and password hygiene",
-            summary = "Find what the target has made public that should never protect a password.",
-            playable = false,
+            summary = "Use only public sources to work out the second half of the CEO's password.",
+            playable = true,
         ),
         Mission(
             id = "m3_sqli",
@@ -94,8 +95,4 @@ object CipherMission {
 
     fun isCorrect(shift: Int): Boolean = CaesarCipher.normalise(shift) == SECRET_SHIFT
 
-    const val DEBRIEF =
-        "A letter-shift cipher has only 25 possible keys, so an attacker can simply try them all " +
-            "(a brute-force attack). Real systems use modern, vetted encryption such as AES, never " +
-            "home-made schemes. As a defender, you'd report this memo as a critical finding."
 }

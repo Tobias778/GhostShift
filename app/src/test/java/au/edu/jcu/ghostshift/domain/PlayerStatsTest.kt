@@ -38,7 +38,10 @@ class PlayerStatsTest {
     fun missionUnlocking_followsOrder() {
         val m1 = MissionCatalog.byId(MissionCatalog.CIPHER_ID)!!
         assertEquals(true, MissionCatalog.isUnlocked(m1, emptySet()))
-        val m2 = MissionCatalog.all[1]
-        assertEquals(false, MissionCatalog.isUnlocked(m2, setOf(m1.id))) // not playable yet
+        val m2 = MissionCatalog.byId(MissionCatalog.OSINT_ID)!!
+        assertEquals(false, MissionCatalog.isUnlocked(m2, emptySet()))
+        assertEquals(true, MissionCatalog.isUnlocked(m2, setOf(m1.id)))
+        val m3 = MissionCatalog.all[2]
+        assertEquals(false, MissionCatalog.isUnlocked(m3, setOf(m1.id, m2.id))) // not playable yet
     }
 }

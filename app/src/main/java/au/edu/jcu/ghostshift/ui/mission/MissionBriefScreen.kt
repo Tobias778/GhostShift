@@ -21,14 +21,17 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import au.edu.jcu.ghostshift.domain.MissionScripts
 
+/** One briefing screen for every mission; the text comes from [MissionScripts]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MissionBriefScreen(onAccept: () -> Unit, onBack: () -> Unit) {
+fun MissionBriefScreen(missionId: String, onAccept: () -> Unit, onBack: () -> Unit) {
+    val script = MissionScripts.forId(missionId)
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Mission 1 · Briefing") },
+                title = { Text(script.briefTitle) },
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
                 },
@@ -43,22 +46,7 @@ fun MissionBriefScreen(onAccept: () -> Unit, onBack: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            BriefCard(
-                "Rules of engagement",
-                "Client: Ayakasides Corporation (signed scope on file)\n" +
-                    "In scope: CEO laptop AVOSS-LT, office network 10.0.4.0/24\n" +
-                    "Out of scope: anything that damages, disrupts or deletes",
-            )
-            BriefCard(
-                "The intercept",
-                "You captured a memo from the CEO's laptop. It was 'encrypted' with a letter-shift cipher: " +
-                    "every letter moved the same number of places along the alphabet. Find that number.",
-            )
-            BriefCard(
-                "How you're scored",
-                "Hints and wrong answers raise your trace. At 100% the target notices you and the test fails. " +
-                    "You can change the difficulty in Settings.",
-            )
+            script.briefCards.forEach { (title, body) -> BriefCard(title, body) }
             Button(onClick = onAccept, modifier = Modifier.fillMaxWidth()) { Text("Accept and start") }
         }
     }

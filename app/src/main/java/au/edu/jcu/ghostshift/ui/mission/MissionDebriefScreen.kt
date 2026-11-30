@@ -15,13 +15,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import au.edu.jcu.ghostshift.domain.CipherMission
+import au.edu.jcu.ghostshift.domain.MissionScripts
 import au.edu.jcu.ghostshift.ui.navigation.MissionDebriefRoute
 import au.edu.jcu.ghostshift.ui.theme.Alert
 import au.edu.jcu.ghostshift.ui.theme.TerminalGreen
 
 @Composable
 fun MissionDebriefScreen(args: MissionDebriefRoute, onRetry: () -> Unit, onDone: () -> Unit) {
+    val script = MissionScripts.forId(args.missionId)
     Column(
         Modifier
             .fillMaxSize()
@@ -39,17 +40,13 @@ fun MissionDebriefScreen(args: MissionDebriefRoute, onRetry: () -> Unit, onDone:
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 Text("What you just learned", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                Text(CipherMission.DEBRIEF, style = MaterialTheme.typography.bodyMedium)
+                Text(script.debrief, style = MaterialTheme.typography.bodyMedium)
             }
         }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 Text("Finding for your report", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary)
-                Text(
-                    "Severity: Critical\nIssue: Sensitive memo protected by a trivially breakable cipher.\n" +
-                        "Fix: Use the operating system's full-disk encryption and an approved algorithm (e.g. AES-256).",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                Text(script.finding, style = MaterialTheme.typography.bodyMedium)
             }
         }
 

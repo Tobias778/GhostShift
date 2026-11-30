@@ -1,5 +1,6 @@
 package au.edu.jcu.ghostshift.ui.navigation
 
+import au.edu.jcu.ghostshift.domain.MissionCatalog
 import kotlinx.serialization.Serializable
 
 // Type-safe routes (Navigation Compose 2.8+). Arguments are checked at compile time.
@@ -9,13 +10,34 @@ import kotlinx.serialization.Serializable
 @Serializable object SettingsRoute
 @Serializable object PasswordLabRoute
 
-/** Nested graph for one mission: brief -> puzzle -> debrief. */
+// Each mission is its own nested graph: brief -> puzzle.
 @Serializable object CipherMissionGraph
-@Serializable object MissionBriefRoute
+@Serializable object CipherBriefRoute
 @Serializable object CipherPuzzleRoute
+
+@Serializable object OsintMissionGraph
+@Serializable object OsintBriefRoute
+@Serializable object OsintPuzzleRoute
+
+/** Shared by all missions, so it lives at the top level rather than inside one graph. */
 @Serializable data class MissionDebriefRoute(
     val missionId: String,
     val success: Boolean,
     val trace: Int,
     val hintsUsed: Int,
 )
+
+/** Maps a mission to the graph that starts it and the puzzle used by "Try again". */
+object MissionRoutes {
+    fun graphFor(missionId: String): Any? = when (missionId) {
+        MissionCatalog.CIPHER_ID -> CipherMissionGraph
+        MissionCatalog.OSINT_ID -> OsintMissionGraph
+        else -> null
+    }
+
+    fun puzzleFor(missionId: String): Any? = when (missionId) {
+        MissionCatalog.CIPHER_ID -> CipherPuzzleRoute
+        MissionCatalog.OSINT_ID -> OsintPuzzleRoute
+        else -> null
+    }
+}

@@ -152,24 +152,6 @@ fun CipherPuzzleContent(
 }
 
 @Composable
-private fun TraceBar(value: Int, fraction: Float) {
-    Column {
-        Row {
-            Text("Trace", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-            Text("$value%", style = MaterialTheme.typography.labelLarge, color = if (value >= 50) Alert else MaterialTheme.colorScheme.onSurface)
-        }
-        LinearProgressIndicator(
-            progress = { fraction },
-            color = if (value >= 50) Alert else MaterialTheme.colorScheme.secondary,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 4.dp)
-                .semantics { contentDescription = "Trace meter at $value percent" },
-        )
-    }
-}
-
-@Composable
 private fun MemoPanel(label: String, lines: List<String>, highlight: Boolean, tag: String? = null) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
