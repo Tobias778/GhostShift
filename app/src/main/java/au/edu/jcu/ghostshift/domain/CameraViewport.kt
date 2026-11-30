@@ -28,5 +28,8 @@ data class CameraViewport(val cx: Float = 0.5f, val cy: Float = 0.5f, val zoom: 
         const val MIN_ZOOM = 1f
         const val MAX_ZOOM = 4f
         const val CAPTURE_ZOOM = 1.8f
+
+        /** The camera opens slightly zoomed in, so the pan controls have room to move. */
+        const val START_ZOOM = 1.6f
     }
 }

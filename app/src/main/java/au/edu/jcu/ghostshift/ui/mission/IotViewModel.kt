@@ -25,7 +25,7 @@ enum class IotStage { ACCESS, DOCUMENT }
 data class IotUiState(
     val stage: IotStage = IotStage.ACCESS,
     val chosenCredential: String? = null,
-    val viewport: CameraViewport = CameraViewport(),
+    val viewport: CameraViewport = CameraViewport(zoom = CameraViewport.START_ZOOM),
     val captured: List<String> = emptyList(),
     val trace: TraceMeter = TraceMeter(),
     val revealedHints: List<String> = emptyList(),
@@ -81,7 +81,7 @@ class IotViewModel @Inject constructor(
 
     fun zoomIn() = _state.update { it.copy(viewport = it.viewport.zoomBy(1.3f)) }
     fun zoomOut() = _state.update { it.copy(viewport = it.viewport.zoomBy(1f / 1.3f)) }
-    fun recenter() = _state.update { it.copy(viewport = CameraViewport()) }
+    fun recenter() = _state.update { it.copy(viewport = CameraViewport(zoom = CameraViewport.START_ZOOM)) }
 
     fun capture() {
         val s = _state.value

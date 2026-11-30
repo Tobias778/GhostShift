@@ -42,8 +42,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import android.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -242,6 +245,7 @@ private fun PanButton(label: String, icon: androidx.compose.ui.graphics.vector.I
 /** A stylised CCTV view drawn on a Canvas. Scene objects move with pan/zoom. */
 @Composable
 private fun CameraView(viewport: CameraViewport, captured: List<String>) {
+    val labelColor = MaterialTheme.colorScheme.onSurface.toArgb()
     Box(
         Modifier
             .fillMaxWidth()
@@ -260,20 +264,28 @@ private fun CameraView(viewport: CameraViewport, captured: List<String>) {
                 y = size.height / 2f + (sy - viewport.cy) * size.height * z,
             )
 
-            // A faint floor line and desk, so panning feels like a room.
-            drawLine(Color(0xFF24403A), toScreen(0f, 0.6f), toScreen(1f, 0.6f), strokeWidth = 2f)
+            // Floor and back wall, so panning feels like a room.
+            drawLine(Color(0xFF24403A), toScreen(0f, 0.62f), toScreen(1f, 0.62f), strokeWidth = 2f)
+            drawLine(Color(0xFF1A2E29), toScreen(0f, 0.18f), toScreen(1f, 0.18f), strokeWidth = 2f)
 
+            val unit = size.minDimension * z
             IotMission.hotspots.forEach { h ->
                 val p = toScreen(h.x, h.y)
                 val found = h.id in captured
-                val r = 0.05f * size.minDimension * z
-                val color = when {
-                    found -> TerminalGreen
-                    h.weakness -> Color(0xFF6B7A74) // weaknesses look like ordinary objects until found
-                    else -> Color(0xFF6B7A74)
-                }
-                drawCircle(color = color, radius = r, center = p)
-                if (found) drawCircle(color = TerminalGreen, radius = r + 6f, center = p, style = Stroke(width = 3f))
+                drawObject(h.id, p, unit, found)
+                if (found) drawCircle(TerminalGreen, radius = 0.09f * unit, center = p, style = Stroke(width = 3f))
+                // Label under each object.
+                drawContext.canvas.nativeCanvas.drawText(
+                    h.label,
+                    p.x,
+                    p.y + 0.11f * unit,
+                    Paint().apply {
+                        color = if (found) TerminalGreen.toArgb() else labelColor
+                        textSize = 0.045f * unit
+                        textAlign = Paint.Align.CENTER
+                        isAntiAlias = true
+                    },
+                )
             }
 
             // Centre crosshair.
@@ -281,7 +293,7 @@ private fun CameraView(viewport: CameraViewport, captured: List<String>) {
             val armColor = if (viewport.canCapture) Amber else Color(0x66FFFFFF)
             drawLine(armColor, c.copy(x = c.x - 24f), c.copy(x = c.x + 24f), strokeWidth = 2f)
             drawLine(armColor, c.copy(y = c.y - 24f), c.copy(y = c.y + 24f), strokeWidth = 2f)
-            drawCrossBox(c, armColor)
+            drawRect(armColor, topLeft = Offset(c.x - 30f, c.y - 24f), size = Size(60f, 48f), style = Stroke(width = 1.5f))
         }
         Text(
             "● REC",
@@ -293,11 +305,32 @@ private fun CameraView(viewport: CameraViewport, captured: List<String>) {
     }
 }
 
-private fun DrawScope.drawCrossBox(c: Offset, color: Color) {
-    drawRect(
-        color = color,
-        topLeft = Offset(c.x - 30f, c.y - 24f),
-        size = Size(60f, 48f),
-        style = Stroke(width = 1.5f),
-    )
+/** Draws a simple, recognisable icon for each scene object. */
+private fun DrawScope.drawObject(id: String, p: Offset, unit: Float, found: Boolean) {
+    val s = 0.07f * unit
+    val body = if (found) TerminalGreen else Color(0xFFB9C2BD)
+    when (id) {
+        "sticky_note" -> {
+            drawRect(Color(0xFFE8C65A), topLeft = Offset(p.x - s, p.y - s), size = Size(s * 2, s * 2))
+            drawLine(Color(0xFF6B5A20), Offset(p.x - s * 0.5f, p.y), Offset(p.x + s * 0.5f, p.y), strokeWidth = 2f)
+        }
+        "open_cabinet" -> {
+            drawRect(body, topLeft = Offset(p.x - s, p.y - s), size = Size(s * 2, s * 2.4f), style = Stroke(width = 3f))
+            drawLine(body, Offset(p.x, p.y - s), Offset(p.x + s * 1.4f, p.y - s * 1.3f), strokeWidth = 3f) // open door
+        }
+        "propped_door" -> {
+            drawRect(body, topLeft = Offset(p.x - s * 0.7f, p.y - s * 1.4f), size = Size(s * 1.4f, s * 2.8f), style = Stroke(width = 3f))
+            drawCircle(body, radius = 3f, center = Offset(p.x + s * 0.4f, p.y))
+        }
+        "plant" -> {
+            drawCircle(Color(0xFF3E8E5A), radius = s * 0.9f, center = Offset(p.x, p.y - s * 0.6f)) // leaves
+            drawRect(Color(0xFF7A5A3A), topLeft = Offset(p.x - s * 0.5f, p.y + s * 0.2f), size = Size(s, s * 0.9f)) // pot
+        }
+        "clock" -> {
+            drawCircle(body, radius = s, center = p, style = Stroke(width = 3f))
+            drawLine(body, p, Offset(p.x, p.y - s * 0.7f), strokeWidth = 3f)
+            drawLine(body, p, Offset(p.x + s * 0.5f, p.y), strokeWidth = 3f)
+        }
+        else -> drawCircle(body, radius = s, center = p)
+    }
 }

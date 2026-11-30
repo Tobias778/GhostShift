@@ -91,8 +91,9 @@ class IotViewModelTest {
     }
 
     @Test
-    fun zoomAtStart_isOneAndClampedCentre() {
+    fun startsZoomedIn_soPanningHasRoom_butCaptureStillNeedsMoreZoom() {
         val vm = viewModel()
-        assertEquals(CameraViewport(), vm.state.value.viewport)
+        assertEquals(CameraViewport.START_ZOOM, vm.state.value.viewport.zoom, 0.0001f)
+        assertFalse(vm.state.value.viewport.canCapture) // START_ZOOM is below CAPTURE_ZOOM
     }
 }
