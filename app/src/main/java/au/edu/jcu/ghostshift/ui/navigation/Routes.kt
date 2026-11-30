@@ -19,6 +19,10 @@ import kotlinx.serialization.Serializable
 @Serializable object OsintBriefRoute
 @Serializable object OsintPuzzleRoute
 
+@Serializable object PhishingMissionGraph
+@Serializable object PhishingBriefRoute
+@Serializable object PhishingPuzzleRoute
+
 /** Shared by all missions, so it lives at the top level rather than inside one graph. */
 @Serializable data class MissionDebriefRoute(
     val missionId: String,
@@ -32,12 +36,14 @@ object MissionRoutes {
     fun graphFor(missionId: String): Any? = when (missionId) {
         MissionCatalog.CIPHER_ID -> CipherMissionGraph
         MissionCatalog.OSINT_ID -> OsintMissionGraph
+        MissionCatalog.PHISHING_ID -> PhishingMissionGraph
         else -> null
     }
 
     fun puzzleFor(missionId: String): Any? = when (missionId) {
         MissionCatalog.CIPHER_ID -> CipherPuzzleRoute
         MissionCatalog.OSINT_ID -> OsintPuzzleRoute
+        MissionCatalog.PHISHING_ID -> PhishingPuzzleRoute
         else -> null
     }
 }

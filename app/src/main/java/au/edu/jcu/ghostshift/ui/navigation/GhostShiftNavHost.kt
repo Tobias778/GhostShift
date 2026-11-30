@@ -33,6 +33,7 @@ import au.edu.jcu.ghostshift.ui.mission.MissionBriefScreen
 import au.edu.jcu.ghostshift.ui.mission.MissionDebriefScreen
 import au.edu.jcu.ghostshift.ui.mission.MissionResult
 import au.edu.jcu.ghostshift.ui.mission.OsintPuzzleScreen
+import au.edu.jcu.ghostshift.ui.mission.PhishingPuzzleScreen
 import au.edu.jcu.ghostshift.ui.settings.SettingsScreen
 import au.edu.jcu.ghostshift.ui.stats.StatsScreen
 
@@ -123,6 +124,22 @@ fun GhostShiftNavHost(navController: NavHostController = rememberNavController()
                 composable<OsintPuzzleRoute> {
                     OsintPuzzleScreen(
                         onFinished = { navController.showDebrief(MissionCatalog.OSINT_ID, it) },
+                        onAbort = { navController.popBackStack() },
+                    )
+                }
+            }
+
+            navigation<PhishingMissionGraph>(startDestination = PhishingBriefRoute) {
+                composable<PhishingBriefRoute> {
+                    MissionBriefScreen(
+                        missionId = MissionCatalog.PHISHING_ID,
+                        onAccept = { navController.navigate(PhishingPuzzleRoute) },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable<PhishingPuzzleRoute> {
+                    PhishingPuzzleScreen(
+                        onFinished = { navController.showDebrief(MissionCatalog.PHISHING_ID, it) },
                         onAbort = { navController.popBackStack() },
                     )
                 }

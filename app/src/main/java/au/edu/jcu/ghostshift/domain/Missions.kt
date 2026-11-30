@@ -17,6 +17,7 @@ object MissionCatalog {
 
     const val CIPHER_ID = "m1_cipher"
     const val OSINT_ID = "m2_osint"
+    const val PHISHING_ID = "m3_phishing"
 
     val all: List<Mission> = listOf(
         Mission(
@@ -36,12 +37,12 @@ object MissionCatalog {
             playable = true,
         ),
         Mission(
-            id = "m3_sqli",
+            id = PHISHING_ID,
             number = 3,
-            title = "The legacy archive",
-            concept = "SQL injection",
-            summary = "Show why an unsanitised search box leaks restricted records.",
-            playable = false,
+            title = "Inbox under attack",
+            concept = "Phishing awareness",
+            summary = "Spot the warning signs in a scam email, then put the safe response steps in order.",
+            playable = true,
         ),
         Mission(
             id = "m4_iot",

@@ -55,6 +55,27 @@ object MissionScripts {
                 "Fix: Random passphrases from a password manager, multi-factor authentication, and staff " +
                 "training on what not to share publicly.",
         ),
+        MissionCatalog.PHISHING_ID to MissionScript(
+            briefTitle = "Mission 3 · Briefing",
+            briefCards = listOf(
+                "Rules of engagement" to RULES +
+                    "\nThis mission is defensive. You are helping Ayakasides' staff, not attacking anyone.",
+                "The situation" to "Ayakasides' staff are receiving scam emails. Your job is to show how to " +
+                    "triage one safely: find the warning signs, then respond the right way.",
+                "Your task" to "Read the suspicious email. Drag every warning sign into the Red flags tray " +
+                    "(leave the normal parts alone). Then put the response steps in the correct order.",
+                "How you're scored" to SCORING,
+            ),
+            debrief = "Phishing is still the most common way attackers get in, because it targets people, not " +
+                "software. The warning signs you found — a look-alike sender domain, manufactured urgency, a " +
+                "request for your password, and a link that doesn't match its text — appear in most scam " +
+                "emails. The safest response is always the same: don't interact, report it, and verify " +
+                "through a channel you already trust before doing anything.",
+            finding = "Severity: High\nIssue: Staff receive convincing phishing emails and may not recognise the signs.\n" +
+                "Fix: Regular phishing-awareness training, an easy 'Report phishing' button in the mail client, " +
+                "email authentication (SPF, DKIM, DMARC) to block look-alike senders, and multi-factor " +
+                "authentication so a stolen password alone isn't enough.",
+        ),
     )
 
     fun forId(id: String): MissionScript = scripts[id] ?: scripts.getValue(MissionCatalog.CIPHER_ID)
