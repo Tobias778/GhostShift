@@ -96,6 +96,25 @@ object MissionScripts {
                 "Fix: Change default passwords on every device, put IoT devices on a separate network segment, " +
                 "disable remote access where it isn't needed, and run physical-security awareness for staff.",
         ),
+        MissionCatalog.REPORT_ID to MissionScript(
+            briefTitle = "Mission 5 · Briefing",
+            briefCards = listOf(
+                "Rules of engagement" to RULES +
+                    "\nThis is the whole point of an authorised test: you hand the client a report they can act on.",
+                "The job" to "The test is done. Now write it up. For each of the four findings, rate how serious " +
+                    "it is and choose the fix that actually solves it.",
+                "Why it matters" to "Finding problems is only half the work. A good report ranks the risks so the " +
+                    "client knows what to fix first, and recommends a real remedy for each. This is responsible disclosure.",
+                "How you're scored" to SCORING,
+            ),
+            debrief = "A penetration test is only useful if it ends in a clear, honest report. Rating severity helps " +
+                "the client spend their effort where the risk is highest, and matching each issue to the right fix " +
+                "turns a list of problems into a plan. Reporting responsibly, and only ever testing with permission, " +
+                "is what makes this white-hat work rather than an attack.",
+            finding = "Outcome: Report delivered to Ayakasides.\n" +
+                "Four findings, each rated and paired with a concrete remediation. Retest recommended once the fixes " +
+                "are in place.",
+        ),
     )
 
     fun forId(id: String): MissionScript = scripts[id] ?: scripts.getValue(MissionCatalog.CIPHER_ID)

@@ -19,6 +19,7 @@ object MissionCatalog {
     const val OSINT_ID = "m2_osint"
     const val PHISHING_ID = "m3_phishing"
     const val IOT_ID = "m4_iot"
+    const val REPORT_ID = "m5_report"
 
     val all: List<Mission> = listOf(
         Mission(
@@ -54,12 +55,12 @@ object MissionCatalog {
             playable = true,
         ),
         Mission(
-            id = "m5_report",
+            id = REPORT_ID,
             number = 5,
             title = "Write the findings report",
             concept = "Responsible disclosure",
-            summary = "Rate each finding's severity and recommend the fix to the client.",
-            playable = false,
+            summary = "Turn your findings into a report: rate each one's severity and match it to the right fix.",
+            playable = true,
         ),
     )
 

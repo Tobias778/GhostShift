@@ -47,7 +47,8 @@ class PlayerStatsTest {
         val m4 = MissionCatalog.byId(MissionCatalog.IOT_ID)!!
         assertEquals(false, MissionCatalog.isUnlocked(m4, setOf(m1.id, m2.id)))
         assertEquals(true, MissionCatalog.isUnlocked(m4, setOf(m1.id, m2.id, m3.id)))
-        val m5 = MissionCatalog.all[4]
-        assertEquals(false, MissionCatalog.isUnlocked(m5, setOf(m1.id, m2.id, m3.id, m4.id))) // not playable yet
+        val m5 = MissionCatalog.byId(MissionCatalog.REPORT_ID)!!
+        assertEquals(false, MissionCatalog.isUnlocked(m5, setOf(m1.id, m2.id, m3.id)))
+        assertEquals(true, MissionCatalog.isUnlocked(m5, setOf(m1.id, m2.id, m3.id, m4.id)))
     }
 }
